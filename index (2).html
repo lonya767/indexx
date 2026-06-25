@@ -1,0 +1,786 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>прототип</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* Простые стандартные цвета */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            color: #333;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Боковая панель */
+        .sidebar {
+            width: 220px;
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px 16px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sidebar-brand {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #34495e;
+        }
+
+        .sidebar-brand i {
+            margin-right: 8px;
+        }
+
+        .sidebar-nav a {
+            display: block;
+            padding: 10px 12px;
+            color: #bdc3c7;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-bottom: 4px;
+            transition: 0.2s;
+            cursor: pointer;
+        }
+
+        .sidebar-nav a:hover {
+            background: #34495e;
+            color: #fff;
+        }
+
+        .sidebar-nav a.active {
+            background: #3498db;
+            color: #fff;
+        }
+
+        .sidebar-nav a i {
+            width: 20px;
+            margin-right: 10px;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            padding-top: 16px;
+            border-top: 1px solid #34495e;
+            font-size: 14px;
+        }
+
+        .sidebar-footer .user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-footer .user .avatar {
+            width: 32px;
+            height: 32px;
+            background: #3498db;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        /* Основной контент */
+        .main {
+            margin-left: 220px;
+            padding: 24px 28px;
+            flex: 1;
+        }
+
+        /* Верхняя панель */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            margin-bottom: 24px;
+        }
+
+        .topbar h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .topbar h1 span {
+            color: #7f8c8d;
+            font-weight: 400;
+            font-size: 16px;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .topbar-right .date {
+            font-size: 13px;
+            color: #7f8c8d;
+        }
+
+        .btn {
+            padding: 6px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-secondary {
+            background: #ecf0f1;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d5dbdb;
+        }
+
+        /* KPI карточки */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background: #fff;
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            border-left: 4px solid #3498db;
+            cursor: pointer;
+        }
+
+        .kpi-card .label {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: #7f8c8d;
+        }
+
+        .kpi-card .value {
+            font-size: 24px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .kpi-card .change {
+            font-size: 12px;
+            margin-top: 4px;
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 12px;
+        }
+
+        .change.positive {
+            background: #d5f5e3;
+            color: #27ae60;
+        }
+
+        .change.negative {
+            background: #fadbd8;
+            color: #e74c3c;
+        }
+
+        .change.neutral {
+            background: #ebf0f5;
+            color: #7f8c8d;
+        }
+
+        /* Графики */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .chart-card {
+            background: #fff;
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+
+        .chart-card .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .chart-card .header h3 {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .chart-card .header .tabs button {
+            background: none;
+            border: 1px solid #ddd;
+            padding: 3px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .chart-card .header .tabs button.active {
+            background: #3498db;
+            color: #fff;
+            border-color: #3498db;
+        }
+
+        .chart-placeholder {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 8px;
+            height: 140px;
+            padding-top: 10px;
+        }
+
+        .bar {
+            flex: 1;
+            max-width: 36px;
+            background: #3498db;
+            border-radius: 4px 4px 0 0;
+            min-height: 8px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .bar .label {
+            position: absolute;
+            bottom: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 9px;
+            color: #7f8c8d;
+        }
+
+        .pie-sample {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            justify-content: center;
+            height: 140px;
+        }
+
+        .pie-svg {
+            width: 100px;
+            height: 100px;
+            transform: rotate(-90deg);
+        }
+
+        .pie-svg circle {
+            cursor: pointer;
+        }
+
+        .pie-legend {
+            font-size: 12px;
+        }
+
+        .pie-legend span {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+            cursor: pointer;
+        }
+
+        .pie-legend .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* Таблица */
+        .table-card {
+            background: #fff;
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+            margin-bottom: 24px;
+        }
+
+        .table-card .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .table-card .header h3 {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .table-card .header .link {
+            color: #3498db;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 2px solid #ecf0f1;
+            color: #7f8c8d;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        tr {
+            cursor: pointer;
+        }
+
+        tr:hover td {
+            background: #f9f9f9;
+        }
+
+        .status {
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .status.success {
+            background: #d5f5e3;
+            color: #27ae60;
+        }
+
+        .status.warning {
+            background: #fdebd0;
+            color: #f39c12;
+        }
+
+        .status.danger {
+            background: #fadbd8;
+            color: #e74c3c;
+        }
+
+        .status.info {
+            background: #d6eaf8;
+            color: #2980b9;
+        }
+
+        /* Блоки статистики */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .stat-block {
+            background: #fff;
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+
+        .stat-block h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .stat-block .item {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px solid #ecf0f1;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .stat-block .item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-bar {
+            height: 4px;
+            background: #ecf0f1;
+            border-radius: 4px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+
+        .stat-bar .fill {
+            height: 100%;
+            background: #3498db;
+            border-radius: 4px;
+        }
+
+        .stat-bar .fill.gold {
+            background: #f1c40f;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 16px 0;
+            color: #95a5a6;
+            font-size: 12px;
+            border-top: 1px solid #ecf0f1;
+        }
+
+        /* Модальное окно (заглушка) */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: #fff;
+            padding: 24px;
+            border-radius: 8px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+        }
+
+        .modal h2 {
+            font-size: 18px;
+            margin-bottom: 8px;
+        }
+
+        .modal p {
+            color: #555;
+            margin-bottom: 16px;
+            white-space: pre-wrap;
+        }
+
+        .modal .actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .modal .actions button {
+            padding: 6px 18px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .modal .actions .confirm {
+            background: #3498db;
+            color: #fff;
+        }
+
+        .modal .actions .cancel {
+            background: #ecf0f1;
+            color: #333;
+        }
+
+        @media (max-width: 900px) {
+            .kpi-grid { grid-template-columns: 1fr 1fr; }
+            .charts-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 600px) {
+            .sidebar { display: none; }
+            .main { margin-left: 0; padding: 16px; }
+            .kpi-grid { grid-template-columns: 1fr; }
+            .topbar h1 span { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Модальное окно-заглушка -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <h2 id="modalTitle">Информация</h2>
+            <p id="modalText">Данные будут доступны в финальной версии.</p>
+            <div class="actions">
+                <button class="cancel" onclick="closeModal()">Закрыть</button>
+                <button class="confirm" id="modalAction">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Боковая панель -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-chart-line"></i> EcoDash
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#" class="active"><i class="fas fa-th-large"></i> Обзор</a>
+            <a href="#"><i class="fas fa-box"></i> Товары</a>
+            <a href="#"><i class="fas fa-users"></i> Клиенты</a>
+            <a href="#"><i class="fas fa-globe"></i> География</a>
+            <a href="#"><i class="fas fa-truck"></i> Логистика</a>
+            <a href="#"><i class="fas fa-file-alt"></i> Отчёты</a>
+            <a href="#"><i class="fas fa-download"></i> Экспорт</a>
+        </nav>
+        <div class="sidebar-footer">
+            <div class="user">
+                <div class="avatar">АИ</div>
+                <span>Алексей И.</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Основной контент -->
+    <main class="main">
+
+        <div class="topbar">
+            <h1>Обзор <span>· Интернет-магазин</span></h1>
+            <div class="topbar-right">
+                <span class="date"><i class="far fa-calendar-alt"></i> 26.06.2026</span>
+                <button class="btn btn-primary" onclick="showModal('📤', 'Экспорт', 'Функция экспорта в разработке.')"><i class="fas fa-file-export"></i> Экспорт</button>
+                <button class="btn btn-secondary" onclick="showModal('🔄', 'Обновить', 'Данные обновлены (заглушка).')"><i class="fas fa-sync"></i></button>
+            </div>
+        </div>
+
+        <!-- KPI -->
+        <div class="kpi-grid">
+            <div class="kpi-card" onclick="showModal('💰', 'Выручка', 'Общая выручка: ₽4 283 500\nРост +12.4%')">
+                <div class="label"><i class="fas fa-ruble-sign"></i> Выручка</div>
+                <div class="value">₽4 283 500</div>
+                <div class="change positive"><i class="fas fa-arrow-up"></i> +12.4%</div>
+            </div>
+            <div class="kpi-card" onclick="showModal('📦', 'Заказы', 'Всего заказов: 1 847\nРост +8.7%')">
+                <div class="label"><i class="fas fa-shopping-cart"></i> Заказы</div>
+                <div class="value">1 847</div>
+                <div class="change positive"><i class="fas fa-arrow-up"></i> +8.7%</div>
+            </div>
+            <div class="kpi-card" onclick="showModal('🛒', 'Средний чек', 'Средний чек: ₽2 319\nСтабилен (+0.3%)')">
+                <div class="label"><i class="fas fa-receipt"></i> Средний чек</div>
+                <div class="value">₽2 319</div>
+                <div class="change neutral"><i class="fas fa-minus"></i> +0.3%</div>
+            </div>
+            <div class="kpi-card" onclick="showModal('📈', 'Конверсия', 'Конверсия: 3.42%\nРост +1.1%')">
+                <div class="label"><i class="fas fa-percentage"></i> Конверсия</div>
+                <div class="value">3.42%</div>
+                <div class="change positive"><i class="fas fa-arrow-up"></i> +1.1%</div>
+            </div>
+        </div>
+
+        <!-- Графики -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="header">
+                    <h3><i class="fas fa-chart-bar"></i> Динамика продаж</h3>
+                    <div class="tabs">
+                        <button class="active" onclick="showModal('📅', 'Период', 'Выбран период: День')">День</button>
+                        <button onclick="showModal('📅', 'Период', 'Выбран период: Неделя')">Неделя</button>
+                        <button onclick="showModal('📅', 'Период', 'Выбран период: Месяц')">Месяц</button>
+                    </div>
+                </div>
+                <div class="chart-placeholder">
+                    <div class="bar" style="height:30%;" onclick="showModal('📊', 'Пн', 'Продажи: 12.4K')"><span class="label">Пн</span></div>
+                    <div class="bar" style="height:55%;" onclick="showModal('📊', 'Вт', 'Продажи: 28.7K')"><span class="label">Вт</span></div>
+                    <div class="bar" style="height:45%;" onclick="showModal('📊', 'Ср', 'Продажи: 19.3K')"><span class="label">Ср</span></div>
+                    <div class="bar" style="height:70%;" onclick="showModal('📊', 'Чт', 'Продажи: 42.1K')"><span class="label">Чт</span></div>
+                    <div class="bar" style="height:85%;" onclick="showModal('📊', 'Пт', 'Продажи: 58.6K')"><span class="label">Пт</span></div>
+                    <div class="bar" style="height:65%;" onclick="showModal('📊', 'Сб', 'Продажи: 35.4K')"><span class="label">Сб</span></div>
+                    <div class="bar" style="height:40%;" onclick="showModal('📊', 'Вс', 'Продажи: 15.8K')"><span class="label">Вс</span></div>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="header">
+                    <h3><i class="fas fa-chart-pie"></i> Продажи по категориям</h3>
+                </div>
+                <div class="pie-sample">
+                    <svg class="pie-svg" viewBox="0 0 120 120">
+                        <circle cx="60" cy="60" r="50" fill="transparent" stroke="#3498db" stroke-width="20" stroke-dasharray="105.6 157.1" stroke-dashoffset="0" onclick="showModal('🖥️', 'Электроника', 'Доля: 42%')"></circle>
+                        <circle cx="60" cy="60" r="50" fill="transparent" stroke="#2ecc71" stroke-width="20" stroke-dasharray="60.0 157.1" stroke-dashoffset="-105.6" onclick="showModal('👗', 'Одежда', 'Доля: 26%')"></circle>
+                        <circle cx="60" cy="60" r="50" fill="transparent" stroke="#f1c40f" stroke-width="20" stroke-dasharray="42.8 157.1" stroke-dashoffset="-165.6" onclick="showModal('🏠', 'Товары дома', 'Доля: 17%')"></circle>
+                        <circle cx="60" cy="60" r="50" fill="transparent" stroke="#e74c3c" stroke-width="20" stroke-dasharray="37.7 157.1" stroke-dashoffset="-208.4" onclick="showModal('📚', 'Книги', 'Доля: 15%')"></circle>
+                        <circle cx="60" cy="60" r="50" fill="none" stroke="#fff" stroke-width="4"/>
+                    </svg>
+                    <div class="pie-legend">
+                        <span onclick="showModal('🖥️', 'Электроника', 'Доля: 42%')"><span class="dot" style="background:#3498db;"></span> Электроника 42%</span>
+                        <span onclick="showModal('👗', 'Одежда', 'Доля: 26%')"><span class="dot" style="background:#2ecc71;"></span> Одежда 26%</span>
+                        <span onclick="showModal('🏠', 'Товары дома', 'Доля: 17%')"><span class="dot" style="background:#f1c40f;"></span> Товары дома 17%</span>
+                        <span onclick="showModal('📚', 'Книги', 'Доля: 15%')"><span class="dot" style="background:#e74c3c;"></span> Книги 15%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Таблица -->
+        <div class="table-card">
+            <div class="header">
+                <h3><i class="fas fa-list"></i> Последние заказы</h3>
+                <span class="link" onclick="showModal('📋', 'Все заказы', 'Загружено 1 847 заказов. Отображены 5 последних.')">Показать все →</span>
+            </div>
+            <table>
+                <thead>
+                    <tr><th>№ заказа</th><th>Клиент</th><th>Сумма</th><th>Статус</th></tr>
+                </thead>
+                <tbody>
+                    <tr onclick="showModal('📋', 'Заказ #10234', 'Клиент: Екатерина С.\nСумма: ₽4 590\nСтатус: Выполнен')">
+                        <td><strong>#10234</strong></td><td>Екатерина С.</td><td>₽4 590</td><td><span class="status success">Выполнен</span></td>
+                    </tr>
+                    <tr onclick="showModal('📋', 'Заказ #10233', 'Клиент: Михаил К.\nСумма: ₽1 280\nСтатус: В обработке')">
+                        <td><strong>#10233</strong></td><td>Михаил К.</td><td>₽1 280</td><td><span class="status warning">В обработке</span></td>
+                    </tr>
+                    <tr onclick="showModal('📋', 'Заказ #10232', 'Клиент: Анна Р.\nСумма: ₽8 240\nСтатус: Выполнен')">
+                        <td><strong>#10232</strong></td><td>Анна Р.</td><td>₽8 240</td><td><span class="status success">Выполнен</span></td>
+                    </tr>
+                    <tr onclick="showModal('📋', 'Заказ #10231', 'Клиент: Дмитрий П.\nСумма: ₽3 670\nСтатус: Отменён')">
+                        <td><strong>#10231</strong></td><td>Дмитрий П.</td><td>₽3 670</td><td><span class="status danger">Отменён</span></td>
+                    </tr>
+                    <tr onclick="showModal('📋', 'Заказ #10230', 'Клиент: Ольга Н.\nСумма: ₽12 400\nСтатус: Доставляется')">
+                        <td><strong>#10230</strong></td><td>Ольга Н.</td><td>₽12 400</td><td><span class="status info">Доставляется</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Статистика -->
+        <div class="stats-grid">
+            <div class="stat-block">
+                <h3><i class="fas fa-trophy"></i> Топ товаров</h3>
+                <div class="item" onclick="showModal('🏆', 'Ноутбук Pro', 'Продано: 342 шт\nВыручка: ₽82 400')">
+                    <span>Ноутбук Pro</span> <span>342 шт</span>
+                </div>
+                <div class="stat-bar"><div class="fill" style="width:95%;"></div></div>
+                <div class="item" onclick="showModal('🏆', 'Наушники X2', 'Продано: 287 шт\nВыручка: ₽28 700')">
+                    <span>Наушники X2</span> <span>287 шт</span>
+                </div>
+                <div class="stat-bar"><div class="fill" style="width:80%;"></div></div>
+                <div class="item" onclick="showModal('🏆', 'Футболка Classic', 'Продано: 231 шт\nВыручка: ₽11 550')">
+                    <span>Футболка Classic</span> <span>231 шт</span>
+                </div>
+                <div class="stat-bar"><div class="fill" style="width:64%;"></div></div>
+                <div class="item" onclick="showModal('🏆', 'Кружка "Код"', 'Продано: 189 шт\nВыручка: ₽5 670')">
+                    <span>Кружка "Код"</span> <span>189 шт</span>
+                </div>
+                <div class="stat-bar"><div class="fill" style="width:52%;"></div></div>
+            </div>
+
+            <div class="stat-block">
+                <h3><i class="fas fa-globe-americas"></i> Регионы продаж</h3>
+                <div class="item" onclick="showModal('🌍', 'Москва', 'Доля: 38%\nВыручка: ₽1 627 730')">
+                    <span>Москва</span> <span>38%</span>
+                </div>
+                <div class="stat-bar"><div class="fill gold" style="width:38%;"></div></div>
+                <div class="item" onclick="showModal('🌍', 'Санкт-Петербург', 'Доля: 24%\nВыручка: ₽1 028 040')">
+                    <span>Санкт-Петербург</span> <span>24%</span>
+                </div>
+                <div class="stat-bar"><div class="fill gold" style="width:24%;"></div></div>
+                <div class="item" onclick="showModal('🌍', 'Краснодар', 'Доля: 19%\nВыручка: ₽813 865')">
+                    <span>Краснодар</span> <span>19%</span>
+                </div>
+                <div class="stat-bar"><div class="fill gold" style="width:19%;"></div></div>
+                <div class="item" onclick="showModal('🌍', 'Новосибирск', 'Доля: 11%\nВыручка: ₽471 185')">
+                    <span>Новосибирск</span> <span>11%</span>
+                </div>
+                <div class="stat-bar"><div class="fill gold" style="width:11%;"></div></div>
+                <div class="item" onclick="showModal('🌍', 'Другие', 'Доля: 8%\nВыручка: ₽342 680')">
+                    <span>Другие</span> <span>8%</span>
+                </div>
+                <div class="stat-bar"><div class="fill gold" style="width:8%;"></div></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <span>◆</span> EcoDash · Прототип дашборда · ГАПОУ КК ЛСПК · 2026 <span>◆</span>
+        </div>
+
+    </main>
+
+    <script>
+        // Модальное окно-заглушка
+        function showModal(icon, title, text) {
+            document.getElementById('modalTitle').innerHTML = (icon || '📌') + ' ' + title;
+            document.getElementById('modalText').textContent = text || 'Информация';
+            document.getElementById('modalAction').textContent = 'Закрыть';
+            document.getElementById('modalAction').onclick = function() {
+                document.getElementById('modalOverlay').classList.remove('active');
+            };
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+        }
+
+        // Закрытие по клику на фон
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Закрытие по Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // Навигация — только переключение активного пункта, без модалки
+        document.querySelectorAll('.sidebar-nav a').forEach(function(link) {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.sidebar-nav a').forEach(function(l) { l.classList.remove('active'); });
+                this.classList.add('active');
+                // Ничего не происходит, только визуальное выделение
+            });
+        });
+
+        console.log('✅ EcoDash — прототип (макет)');
+        console.log('📌 Навигация слева не открывает модальные окна — только выделяет пункт.');
+        console.log('🎨 Остальные интерактивные элементы показывают модалки-заглушки.');
+    </script>
+
+</body>
+</html>
+```
